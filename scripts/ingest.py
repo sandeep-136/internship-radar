@@ -33,6 +33,7 @@ AI_ADJ = re.compile(
     r"quantitative|statistic\w*|data science|software engineer|backend|back end|full stack|"
     r"fullstack|associate engineer|graduate engineer|trainee engineer)\b", re.I)
 LEVEL = re.compile(r"\b(intern|internship|trainee|apprentice|co-?op|new grad|graduate|fresher|junior|entry[- ]level)\b", re.I)
+COURSE_AD = re.compile(r"\b(bootcamp|training program|training programme|course|workshop|webinar|masterclass|paid program)\b", re.I)
 NON_TECH = re.compile(r"\b(sales|marketing|hr|human resources|talent acquisition|recruit\w*|content writ\w*|social media|campus ambassador|business development|accounting|finance intern|graphic design|video edit\w*|operations intern|customer support)\b", re.I)
 BENGALURU = re.compile(r"\b(bengaluru|bangalore|bengaluru city|banglore)\b", re.I)
 REMOTE = re.compile(r"\b(remote|wfh|work from home|anywhere|online|work-from-home)\b", re.I)
@@ -353,7 +354,7 @@ def score_posting(rec_):
     gaps = list(dict.fromkeys(gaps))[:4]
 
     ai_hits = len(set(m.group(0).lower() for m in AI_CORE.finditer(blob)))
-    non_ai_role = re.search(r"\b(backend|back end|frontend|front end|full ?stack|web develop\w*|mobile|android|ios|devops|qa|testing|ui/ux|design)\b", rec_["title"], re.I)
+    non_ai_role = re.search(r"\b(backend|back end|frontend|front end|full ?stack|web develop\w*|mobile|android|ios|devops|qa|testing|ui|ux|design)\b", rec_["title"], re.I)
     if AI_CORE.search(rec_["title"]):
         role_fit, role_note, track = 1.0, "AI/ML role in the title", "core"
     elif AI_CORE.search(blob) and ai_hits >= 2 and not non_ai_role:
@@ -414,6 +415,8 @@ def is_relevant(rec_):
         return False
     if NON_TECH.search(title) and not AI_CORE.search(title):
         return False
+    if COURSE_AD.search(title):
+        return False
     blob = " ".join([title, " ".join(rec_["skills"]), rec_["text"][:500]])
     if not (AI_CORE.search(blob) or AI_ADJ.search(title)):
         return False
@@ -445,6 +448,8 @@ def build():
         if scored["track"] == "other":
             continue
         if scored["track"] == "adjacent" and scored["location_bucket"] == "India (other city)" and scored["score"] < 55:
+            continue
+        if rec_.get("deadline") and str(rec_["deadline"]) < NOW.isoformat():
             continue
         rec_.update(scored)
         rec_["key"] = dedupe_key(rec_["company"], rec_["title"], (rec_["locations"] or [""])[0])
@@ -514,7 +519,7 @@ def main():
         if posting.get("deadline") and str(posting["deadline"]) < now_iso:
             posting["active"] = False
 
-    cutoff = (NOW - dt.timedelta(days=45)).isoformat()
+    cutoff = (NOW - dt.timedelta(days=7)).isoformat()
     postings = [p for p in by_id.values() if p.get("active") or str(p.get("last_seen") or "") > cutoff]
     postings.sort(key=lambda p: (-float(p.get("score") or 0), str(p.get("posted_at") or "")))
 

@@ -54,6 +54,15 @@
     return out;
   }
 
+  function appliedCount() {
+    var n = 0;
+    data.postings.forEach(function (p) {
+      var st = statusOf(p.id);
+      if (st === "applied" || st === "interview" || st === "offer") n += 1;
+    });
+    return n;
+  }
+
   function renderStats() {
     var t = (data.meta && data.meta.totals) || {};
     var items = [
@@ -61,7 +70,8 @@
       [t.new_today || 0, "New today"],
       [t.strong || 0, "Strong fits"],
       [t.bengaluru || 0, "Bengaluru"],
-      [t.remote || 0, "Remote"]
+      [t.remote || 0, "Remote"],
+      [appliedCount(), "In tracker"]
     ];
     document.getElementById("stats").innerHTML = items.map(function (it) {
       return '<div class="stat"><div class="n">' + it[0] + '</div><div class="l">' + it[1] + "</div></div>";
@@ -181,9 +191,14 @@
       var h = Math.max(2, Math.round(((r.new || 0) / max) * 52));
       return '<div class="bar" style="height:' + h + 'px" title="' + esc(stamp(r.at)) + ": " + (r.new || 0) + ' new"></div>';
     }).join("");
-    if (runs.length) {
-      document.getElementById("chartL").textContent = stamp(runs[0].at);
-      document.getElementById("chartR").textContent = stamp(runs[runs.length - 1].at);
+    var left = document.getElementById("chartL");
+    var right = document.getElementById("chartR");
+    if (runs.length > 1) {
+      left.textContent = stamp(runs[0].at);
+      right.textContent = stamp(runs[runs.length - 1].at);
+    } else if (runs.length === 1) {
+      left.textContent = "first scan " + stamp(runs[0].at);
+      right.textContent = "";
     }
   }
 
@@ -191,7 +206,7 @@
     var runs = (data.runs || []).slice(0, 6);
     document.getElementById("log").innerHTML = runs.map(function (r) {
       var errs = (r.errors || []).length;
-      return "<li><span>" + esc(stamp(r.at)) + "</span><span>" + (r.fetched || 0) + " read / " +
+      return '<li><span>' + esc(stamp(r.at)) + '</span><span class="num">' + (r.fetched || 0) + " read, " +
         (r.candidates || 0) + " kept" + (errs ? ' <span class="err">' + errs + " err</span>" : "") + "</span></li>";
     }).join("") || "<li>No runs recorded yet</li>";
   }
