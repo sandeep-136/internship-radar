@@ -138,3 +138,15 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:space-bet
 footer a{color:var(--ink-soft)}
 footer .credit{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--ink-soft)}
 .srcs{max-width:760px}
+
+@media(max-width:640px){
+  .wrap{padding:0 16px}
+  .topbar .wrap{height:auto;padding:8px 0;flex-direction:column;align-items:flex-start;gap:3px}
+  .brandline{font-size:10px;letter-spacing:.1em}
+  .topbar .meta{font-size:10px}
+  .masthead{padding:22px 0 16px}
+  .masthead h1{font-size:30px}
+  .stats{grid-template-columns:repeat(3,1fr)}
+  .row{grid-template-columns:56px minmax(0,1fr);gap:12px}
+  .right{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;min-width:0}
+}
