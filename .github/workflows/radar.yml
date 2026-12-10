@@ -1,0 +1,45 @@
+name: Daily scan
+
+on:
+  schedule:
+    - cron: "30 2 * * *"   # 08:00 IST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: read
+
+concurrency:
+  group: radar-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Fold application status from issues
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/sync_status.py
+
+      - name: Scan public internship sources
+        run: python3 scripts/ingest.py
+
+      - name: Commit the new data
+        run: |
+          git config user.name "internship-radar"
+          git config user.email "internship-radar@users.noreply.github.com"
+          git add data
+          if git diff --quiet --cached; then
+            echo "no changes this run"
+          else
+            git commit -m "scan: $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push
+          fi
