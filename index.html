@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Internship Radar - daily AI/ML internships, Bengaluru and remote</title>
+<meta name="description" content="A daily radar for AI/ML internships in Bengaluru and remote roles, scored against a resume. Data refreshed by a scheduled GitHub Action.">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23faf8f4'/><circle cx='16' cy='16' r='11' fill='none' stroke='%231d3d5c' stroke-width='1.5'/><circle cx='16' cy='16' r='6' fill='none' stroke='%231d3d5c' stroke-width='1'/><circle cx='16' cy='16' r='2' fill='%238f3b21'/></svg>">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <div class="brandline">Internship Radar / Bengaluru + Remote / AI &amp; ML</div>
+    <div class="meta" id="scanline">loading scan data...</div>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <h1>Internship Radar</h1>
+    <p class="deck">A scheduled job reads public internship boards every morning, keeps the AI/ML and adjacent engineering roles in <em>Bengaluru</em> or <em>remote</em>, and scores each one against Sandeep's resume. Nothing here is typed in by hand: every posting below came from a live source, and the scan log shows what each run fetched.</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="stats" id="stats"></section>
+
+  <div class="syncbar" id="syncbar">
+    <span id="syncmsg"></span>
+    <button id="syncbtn" type="button">Push status changes to the repo</button>
+    <button id="syncclear" type="button">Discard</button>
+  </div>
+
+  <div class="layout">
+    <main>
+      <div class="controls">
+        <div class="seg" id="trackseg">
+          <button data-track="all" aria-pressed="true">All</button>
+          <button data-track="core" aria-pressed="false">AI / ML</button>
+          <button data-track="adjacent" aria-pressed="false">Adjacent</button>
+        </div>
+        <select id="loc">
+          <option value="all">Anywhere in scope</option>
+          <option value="Bengaluru">Bengaluru</option>
+          <option value="Remote">Remote</option>
+          <option value="India (other city)">Other Indian city</option>
+        </select>
+        <select id="minScore">
+          <option value="0">Any score</option>
+          <option value="62">Good fit and above</option>
+          <option value="78">Strong fit only</option>
+        </select>
+        <select id="status">
+          <option value="all">Any status</option>
+          <option value="none">Not applied</option>
+          <option value="applied">Applied</option>
+          <option value="interview">Interview</option>
+          <option value="offer">Offer</option>
+          <option value="rejected">Rejected</option>
+          <option value="skipped">Skipped</option>
+        </select>
+        <input type="search" id="q" placeholder="Search company, title, skill">
+        <label class="chk"><input type="checkbox" id="newOnly"> New today only</label>
+        <div class="spacer"></div>
+        <select id="sort">
+          <option value="score">Sort: match score</option>
+          <option value="new">Sort: newest posting</option>
+          <option value="company">Sort: company</option>
+        </select>
+      </div>
+
+      <div class="feed" id="feed"></div>
+    </main>
+
+    <aside class="side">
+      <div class="card">
+        <h3>Skill gaps across the radar</h3>
+        <ul class="gaps" id="gaps"></ul>
+      </div>
+
+      <div class="card">
+        <h3>New postings per scan</h3>
+        <div class="chart" id="chart"></div>
+        <div class="chart-x"><span id="chartL">-</span><span id="chartR">-</span></div>
+      </div>
+
+      <div class="card">
+        <h3>Scan log</h3>
+        <ul class="log" id="log"></ul>
+      </div>
+
+      <div class="card">
+        <h3>How the score works</h3>
+        <div class="explain">
+          <p><b>40%</b> resume skill overlap, <b>25%</b> role fit, <b>15%</b> location, <b>10%</b> freshness, <b>10%</b> stipend, minus up to 12 points for skills the posting wants that the resume does not list.</p>
+          <p>The profile used for scoring: Python, SQL, pandas, scikit-learn, PyTorch, NLP, LLMs, LangChain, RAG, FastAPI, React, Node, Git, Linux, plus the ten AI/ML projects on the portfolio.</p>
+          <p>Application status is yours to set. It saves in this browser and can be pushed to the repo with one click, so it survives a device change and shows up in the history.</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="srcs" id="srcs"></div>
+    <div class="credit">A project by Sandeep Sagar</div>
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

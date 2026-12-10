@@ -1,0 +1,56 @@
+{
+  "name": "Sandeep Sagar",
+  "headline": "Final-year B.E. Computer Science, HKBK College of Engineering, Bengaluru",
+  "graduation_year": 2027,
+  "cgpa": 7.1,
+  "location_preferences": ["Bengaluru", "Remote"],
+  "skills": {
+    "Python": ["python", "python3"],
+    "SQL": ["sql", "mysql", "postgres", "postgresql", "sqlite"],
+    "JavaScript": ["javascript", "es6"],
+    "React": ["react", "react.js", "reactjs"],
+    "Node.js": ["node.js", "nodejs", "node"],
+    "Express": ["express", "express.js"],
+    "FastAPI": ["fastapi"],
+    "Streamlit": ["streamlit"],
+    "NumPy": ["numpy"],
+    "Pandas": ["pandas"],
+    "scikit-learn": ["scikit-learn", "sklearn", "scikit learn"],
+    "PyTorch": ["pytorch"],
+    "Matplotlib": ["matplotlib", "seaborn"],
+    "Machine Learning": ["machine learning", "ml models", "supervised learning"],
+    "Deep Learning": ["deep learning", "neural networks", "neural network"],
+    "NLP": ["nlp", "natural language processing"],
+    "LLMs": ["llm", "llms", "large language model", "large language models"],
+    "LangChain": ["langchain"],
+    "RAG": ["rag", "retrieval augmented generation", "retrieval-augmented", "embeddings", "vector database", "vector db", "vector search"],
+    "Prompt engineering": ["prompt engineering", "prompt design"],
+    "Git": ["git", "github"],
+    "Linux": ["linux", "bash", "shell scripting"],
+    "HTML/CSS": ["html", "css"],
+    "REST APIs": ["rest api", "restful", "rest apis"],
+    "Data structures": ["data structures", "algorithms", "dsa"],
+    "Jupyter": ["jupyter", "notebook"],
+    "Model evaluation": ["model evaluation", "cross-validation", "cross validation", "a/b testing", "ab testing", "evaluation metrics"],
+    "Data visualisation": ["data visualization", "data visualisation", "power bi", "tableau", "dashboards"]
+  },
+  "evidence": {
+    "projects": [
+      "Ascent - career agent with LLM API and document parsing",
+      "SearchLab - TF-IDF, BM25, LSA and hybrid retrieval benchmarked on 200 passages",
+      "TokenLab - byte-level BPE tokenizer built from scratch",
+      "CalibrateLab - model confidence calibration with temperature, Platt and isotonic scaling",
+      "LeakLens - train/test split checker for leakage and drift",
+      "DriftWatch - data drift detection with PSI, KS and chi-square",
+      "DedupeLens - near-duplicate detection with MinHash and LSH",
+      "ForecastLab - six forecasting methods in one backtest",
+      "TicketSort - support ticket classifier with feature attribution",
+      "AnomalyLens - time-series anomaly detection with three detectors",
+      "DevConnect - React and Node/Express community app with JWT auth and SQLite",
+      "Portfolio - 3D portfolio site with in-browser demos"
+    ],
+    "experience": [
+      "Web development internship, Prodigy InfoTech (one month, 2026)"
+    ]
+  }
+}
