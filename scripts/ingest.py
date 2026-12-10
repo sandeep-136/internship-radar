@@ -520,7 +520,13 @@ def main():
             posting["active"] = False
 
     cutoff = (NOW - dt.timedelta(days=7)).isoformat()
-    postings = [p for p in by_id.values() if p.get("active") or str(p.get("last_seen") or "") > cutoff]
+    postings = []
+    for item in by_id.values():
+        expired = bool(item.get("deadline")) and str(item["deadline"]) < now_iso
+        stale = str(item.get("last_seen") or "") <= cutoff
+        if expired or stale:
+            continue
+        postings.append(item)
     postings.sort(key=lambda p: (-float(p.get("score") or 0), str(p.get("posted_at") or "")))
 
     per_source = {}
