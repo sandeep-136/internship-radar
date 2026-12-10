@@ -46,6 +46,10 @@
     });
   }
 
+  function fmt(n) {
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+
   function pendingChanges() {
     var out = [];
     Object.keys(localStatus).forEach(function (id) {
@@ -206,8 +210,8 @@
     var runs = (data.runs || []).slice(0, 6);
     document.getElementById("log").innerHTML = runs.map(function (r) {
       var errs = (r.errors || []).length;
-      return '<li><span>' + esc(stamp(r.at)) + '</span><span class="num">' + (r.fetched || 0) + " read, " +
-        (r.candidates || 0) + " kept" + (errs ? ' <span class="err">' + errs + " err</span>" : "") + "</span></li>";
+      return '<li><span>' + esc(stamp(r.at)) + '</span><span class="num">' + fmt(r.fetched || 0) + " read &middot; " +
+        (r.candidates || 0) + " kept" + (errs ? ' <span class="err">&middot; ' + errs + " err</span>" : "") + "</span></li>";
     }).join("") || "<li>No runs recorded yet</li>";
   }
 
