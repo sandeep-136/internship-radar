@@ -7,7 +7,6 @@ on:
 
 permissions:
   contents: write
-  issues: read
 
 concurrency:
   group: radar-scan
@@ -23,11 +22,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-
-      - name: Fold application status from issues
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 scripts/sync_status.py
 
       - name: Scan public internship sources
         run: python3 scripts/ingest.py
