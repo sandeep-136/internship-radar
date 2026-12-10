@@ -274,6 +274,7 @@
       writeLS(localStatus);
       sel.setAttribute("data-set", localStatus[id] ? "true" : "false");
       renderSyncBar();
+      renderStats();
     });
     document.getElementById("syncbtn").addEventListener("click", function () {
       window.open(syncURL(), "_blank", "noopener");
