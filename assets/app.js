@@ -2,7 +2,6 @@
 (function () {
   "use strict";
 
-  var REPO = "sandeep-136/internship-radar";
   var LS = "radar-status-v1";
   var STATUS_LABEL = {
     none: "Not applied", applied: "Applied", interview: "Interview",
@@ -10,7 +9,7 @@
   };
 
   var state = { track: "all", loc: "all", minScore: 0, status: "all", q: "", sort: "score", newOnly: false };
-  var data = { postings: [], runs: [], meta: null, remoteStatus: {} };
+  var data = { postings: [], runs: [], meta: null };
   var localStatus = readLS();
 
   function readLS() {
@@ -20,7 +19,7 @@
     try { localStorage.setItem(LS, JSON.stringify(v)); } catch (e) { /* ignore */ }
   }
   function statusOf(id) {
-    return localStatus[id] || data.remoteStatus[id] || "none";
+    return localStatus[id] || "none";
   }
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -50,12 +49,8 @@
     return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   }
 
-  function pendingChanges() {
-    var out = [];
-    Object.keys(localStatus).forEach(function (id) {
-      if (localStatus[id] !== (data.remoteStatus[id] || "none")) out.push([id, localStatus[id]]);
-    });
-    return out;
+  function savedCount() {
+    return Object.keys(localStatus).length;
   }
 
   function appliedCount() {
@@ -224,21 +219,58 @@
       '. Each source is a public endpoint; nothing is scraped from a site that disallows it. Postings link straight to the original.';
   }
 
-  function renderSyncBar() {
-    var pend = pendingChanges();
+  function renderSyncBar(message) {
+    var n = savedCount();
     var bar = document.getElementById("syncbar");
-    if (!pend.length) { bar.classList.remove("on"); return; }
-    document.getElementById("syncmsg").textContent = pend.length +
-      " status change" + (pend.length > 1 ? "s" : "") + " saved in this browser only.";
+    if (!n && !message) { bar.classList.remove("on"); return; }
+    document.getElementById("syncmsg").textContent = message ||
+      (n + " status" + (n > 1 ? "es" : "") + " saved in this browser. Nothing is published; export a file to move them to another device.");
     bar.classList.add("on");
   }
 
-  function syncURL() {
-    var pend = pendingChanges();
-    var body = pend.map(function (p) { return p[0] + "|" + p[1]; }).join("\n");
-    var title = "[status] " + pend.length + " update" + (pend.length > 1 ? "s" : "") + " " + new Date().toISOString().slice(0, 10);
-    return "https://github.com/" + REPO + "/issues/new?title=" + encodeURIComponent(title) +
-      "&body=" + encodeURIComponent("Status updates for the radar. Submit this issue and the next scan folds it into the dashboard for every device.\n\n" + body);
+  function exportStatuses() {
+    var payload = {
+      project: "internship-radar",
+      version: 1,
+      exported_at: new Date().toISOString(),
+      statuses: localStatus
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "internship-radar-status-" + new Date().toISOString().slice(0, 10) + ".json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    renderSyncBar("Exported " + savedCount() + " status" + (savedCount() === 1 ? "" : "es") + " to a file. Keep it private; import it on another device to restore the tracker.");
+  }
+
+  function importStatuses(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var parsed;
+      try { parsed = JSON.parse(String(reader.result)); } catch (e) {
+        renderSyncBar("That file is not valid JSON, so nothing was imported.");
+        return;
+      }
+      var incoming = (parsed && parsed.statuses) || parsed || {};
+      var valid = ["none", "applied", "interview", "offer", "rejected", "skipped"];
+      var added = 0;
+      Object.keys(incoming).forEach(function (id) {
+        var v = incoming[id];
+        if (typeof id !== "string" || valid.indexOf(v) === -1) return;
+        if (v === "none") delete localStatus[id];
+        else localStatus[id] = v;
+        added++;
+      });
+      writeLS(localStatus);
+      renderFeed(); renderStats();
+      renderSyncBar(added ? ("Imported " + added + " status" + (added === 1 ? "" : "es") + " from the file into this browser.") : "No usable statuses in that file.");
+    };
+    reader.onerror = function () { renderSyncBar("Could not read that file."); };
+    reader.readAsText(file);
   }
 
   function bind() {
@@ -269,18 +301,24 @@
       var sel = e.target.closest("select[data-id]");
       if (!sel) return;
       var id = sel.getAttribute("data-id");
-      if (sel.value === (data.remoteStatus[id] || "none")) delete localStatus[id];
+      if (sel.value === "none") delete localStatus[id];
       else localStatus[id] = sel.value;
       writeLS(localStatus);
       sel.setAttribute("data-set", localStatus[id] ? "true" : "false");
       renderSyncBar();
       renderStats();
     });
-    document.getElementById("syncbtn").addEventListener("click", function () {
-      window.open(syncURL(), "_blank", "noopener");
+    document.getElementById("exportbtn").addEventListener("click", function () {
+      if (!savedCount()) { renderSyncBar("No statuses saved yet, so there is nothing to export."); return; }
+      exportStatuses();
+    });
+    document.getElementById("importfile").addEventListener("change", function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (f) importStatuses(f);
+      e.target.value = "";
     });
     document.getElementById("syncclear").addEventListener("click", function () {
-      localStatus = {}; writeLS(localStatus); renderSyncBar(); renderFeed();
+      localStatus = {}; writeLS(localStatus); renderSyncBar("Cleared the statuses saved in this browser."); renderFeed(); renderStats();
     });
   }
 
@@ -288,13 +326,11 @@
     Promise.all([
       getJSON("data/postings.json"),
       getJSON("data/runs.json"),
-      getJSON("data/meta.json"),
-      getJSON("data/status.json").catch(function () { return { statuses: {} }; })
+      getJSON("data/meta.json")
     ]).then(function (res) {
       data.postings = (res[0] && res[0].postings) || [];
       data.runs = (res[1] && res[1].runs) || [];
       data.meta = res[2] || null;
-      data.remoteStatus = (res[3] && res[3].statuses) || {};
       renderStats(); renderFeed(); renderGaps(); renderChart(); renderLog(); renderSources(); renderSyncBar();
     }).catch(function (err) {
       document.getElementById("feed").innerHTML = '<div class="empty">Could not load the scan data (' +

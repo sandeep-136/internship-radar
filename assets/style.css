@@ -131,7 +131,8 @@ details.why[open] summary:before{content:"- "}
 /* sync bar */
 .syncbar{display:none;margin:18px 0 0;padding:11px 14px;border:1px solid #d9c9a8;background:#fbf5e6;border-radius:2px;font-size:13px;color:#6b5320;display:none;align-items:center;gap:12px}
 .syncbar.on{display:flex}
-.syncbar button{font:inherit;font-size:12px;padding:5px 10px;border:1px solid #b89b5f;background:#fff;border-radius:2px;cursor:pointer;color:#6b5320}
+.syncbar button,.syncbar .filebtn{font:inherit;font-size:12px;padding:5px 10px;border:1px solid #b89b5f;background:#fff;border-radius:2px;cursor:pointer;color:#6b5320}
+.syncbar .filebtn{display:inline-block}
 
 footer{border-top:1px solid var(--rule);padding:22px 0 50px;font-size:12px;color:var(--ink-faint)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:space-between}

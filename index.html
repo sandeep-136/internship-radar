@@ -29,8 +29,10 @@
 
   <div class="syncbar" id="syncbar">
     <span id="syncmsg"></span>
-    <button id="syncbtn" type="button">Push status changes to the repo</button>
-    <button id="syncclear" type="button">Discard</button>
+    <button id="exportbtn" type="button">Export statuses</button>
+    <label class="filebtn" for="importfile">Import statuses</label>
+    <input id="importfile" type="file" accept="application/json,.json" hidden>
+    <button id="syncclear" type="button">Clear</button>
   </div>
 
   <div class="layout">
@@ -96,7 +98,7 @@
         <div class="explain">
           <p><b>40%</b> resume skill overlap, <b>25%</b> role fit, <b>15%</b> location, <b>10%</b> freshness, <b>10%</b> stipend, minus up to 12 points for skills the posting wants that the resume does not list.</p>
           <p>The profile used for scoring: Python, SQL, pandas, scikit-learn, PyTorch, NLP, LLMs, LangChain, RAG, FastAPI, React, Node, Git, Linux, plus the ten AI/ML projects on the portfolio.</p>
-          <p>Application status is yours to set. It saves in this browser and can be pushed to the repo with one click, so it survives a device change and shows up in the history.</p>
+          <p>Application status is yours to set and stays in this browser. Nothing about your applications is published. To move the tracker to another device, export the statuses as a file and import them there.</p>
         </div>
       </div>
     </aside>

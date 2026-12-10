@@ -575,9 +575,6 @@ def main():
         "sources": SOURCES_META,
     }
 
-    if not (DATA / "status.json").exists():
-        write_json(DATA / "status.json", {"updated_at": now_iso, "statuses": {}})
-
     write_json(DATA / "postings.json", {"updated_at": now_iso, "postings": postings})
     write_json(DATA / "runs.json", runs)
     write_json(DATA / "meta.json", meta)

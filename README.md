@@ -9,20 +9,18 @@ Live: https://sandeep-136.github.io/internship-radar/
 - The data is fetched from live public endpoints every day by a GitHub Actions job. Nothing in `data/` is typed in by hand.
 - Each posting keeps `first_seen`, `last_seen` and `seen_count`, so the dashboard shows what is genuinely new and what has been on the radar for a while.
 - `data/runs.json` is the scan log: how many records each source returned, how many were kept, and any errors. It is shown in the dashboard.
-- Application status is written to GitHub issues and folded back into `data/status.json` by the same workflow, so it survives a browser change.
+- Application status stays in your browser. Nothing about your applications is published: there is no issue, no committed status file and no server call. The tracker moves between devices only when you export it to a file and import that file yourself.
 
 ## How it works
 
 ```
 .github/workflows/radar.yml   cron 02:30 UTC (08:00 IST) + manual run
 scripts/ingest.py             fetch -> normalise -> filter -> score -> merge -> data/*.json
-scripts/sync_status.py        GitHub issues labelled by title "[status]" -> data/status.json
 scripts/profile.json          the resume profile used for scoring
 assets/app.js, index.html     static dashboard on GitHub Pages
 data/postings.json            every posting on the radar, with score and reasons
 data/runs.json                scan log
 data/meta.json                totals and source list
-data/status.json              application status per posting
 ```
 
 The scan is idempotent: postings are de-duplicated across sources by company, title and first location, so a role that appears on two boards is one row with two sources listed.
@@ -63,6 +61,8 @@ python3 -m http.server 8080        # then open http://localhost:8080
 
 ## Application status
 
-Pick a status on any row. It saves in the browser immediately. Press "Push status changes to the repo" to open a prefilled GitHub issue; submit it and the next scan writes it into `data/status.json`, so the tracker follows you across devices and keeps a history.
+Pick a status on any row. It saves in the browser immediately, in this browser only. Nothing is sent anywhere: no issue, no committed file, no request to a server.
+
+To move the tracker to another device, press **Export statuses**. It downloads a JSON file of the postings you have marked. On the other device, press **Import statuses** and pick that file. The file is yours to keep, and it is the only copy that leaves the browser, so keep it private. **Clear** wipes the statuses saved in this browser.
 
 A project by Sandeep Sagar
