@@ -50,7 +50,7 @@ Each posting gets a 0-100 fit score:
 
 Every score is explainable: the dashboard shows the matched skills, the missing skills and the per-part breakdown for each row.
 
-## Run it locally
+## How to run it
 
 ```bash
 python3 scripts/ingest.py --fast   # smaller scan for a quick check
@@ -58,6 +58,19 @@ python3 -m http.server 8080        # then open http://localhost:8080
 ```
 
 `--fast` limits the number of pages and boards so a local run finishes in about twenty seconds. The scheduled job runs the full scan.
+
+## Limits
+
+- It reads only public boards whose robots.txt allows it. Internshala and Naukri
+  are deliberately not read, so those listings are missing.
+- The score is a keyword and lexicon match against one resume profile. It ranks
+  postings; it does not judge whether you would be good at the job.
+- The scan runs once a morning. A posting published after that run appears the
+  next day, and a posting removed upstream can stay on the page until the next
+  scan.
+- Application status lives in your browser only. It does not sync between
+  devices unless you export and import it yourself.
+- It does not apply to anything on your behalf.
 
 ## Application status
 
